@@ -334,6 +334,18 @@ Uma versão dos parâmetros por rating, horizonte e vigência.
 | `valid_from` | `date` | Início da vigência |
 | `valid_to` | `date` | Fim da vigência |
 
+### Primeira versão dos parâmetros simulados
+
+| Rating | PD em 12 meses | LGD | ECL para EAD de R$ 30.000,00 |
+|---|---:|---:|---:|
+| A | 1% | 20% | R$ 60,00 |
+| B | 3% | 30% | R$ 270,00 |
+| C | 10% | 40% | R$ 1.200,00 |
+| D | 25% | 50% | R$ 3.750,00 |
+| E | 60% | 60% | R$ 10.800,00 |
+
+Os percentuais são premissas do cenário sintético e são armazenados em forma decimal. Por exemplo, o rating A usa `pd = 0.01` e `lgd = 0.20`. A última coluna ilustra o cálculo com a mesma EAD em todas as faixas.
+
 ### `credit_risk_assessments`
 
 Uma avaliação por contrato e data de referência. A combinação `contract_id` e `reference_date` é única.
@@ -351,14 +363,15 @@ Cada rating pode ter várias versões de parâmetros. Cada versão pode ser usad
 
 A EAD do MVP é aproximada pelo **principal em aberto da carteira direta do contrato** na data de referência, somando parcelas vencidas e a vencer. A EAD deve ser não negativa e reconciliar com o saldo de principal no mesmo corte, respeitando apropriações de principal e baixas com efeito até essa data. Obrigações substituídas ou canceladas saem da exposição a partir do evento aplicável. Eventos posteriores ficam fora da avaliação histórica.
 
-A perda esperada (ECL) é derivada por `PD × LGD × EAD`. Uma EAD de R$ 30.000,00 com PD de 10% e LGD de 60% resulta em ECL de R$ 1.800,00. Os percentuais do exemplo são ilustrativos.
+A perda esperada (ECL) é derivada por `PD × LGD × EAD`. No rating C, por exemplo, uma EAD de R$ 30.000,00 com PD de 10% e LGD de 40% resulta em ECL de R$ 1.200,00.
 
 ## Decisões pendentes
 
 - Ordem de apropriação de pagamentos entre parcelas e componentes financeiros.
 - Detalhamento dos estornos de pagamentos, apropriações e ajustes. A decisão registrada é preservar os eventos originais e vincular cada estorno ao evento que lhe deu origem.
 - Forma de registrar as baixas por parcela em renegociações e distratos.
-- Valores simulados de PD e LGD por faixa e detalhamento de safras e roll rate.
+- Definição do evento de default para estimar a PD com base no histórico.
+- Detalhamento das análises de safras e roll rate.
 - Método de cálculo de juros remuneratórios e detalhamento lógico das frentes pendentes no [modelo conceitual](conceptual-data-model.md).
 
 Referência de negócio: [PRD](../business/PRD.md).
