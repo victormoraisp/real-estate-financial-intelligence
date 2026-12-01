@@ -48,6 +48,6 @@ A Gold usa predominantemente esquema estrela. A gestão de recebíveis analisa p
 
 Preservar eventos financeiros na Silver e calcular saldos históricos sob demanda com SQL. Usar views para indicadores diários e materializar consultas quando o desempenho justificar. A persistência de snapshots mensais na Gold é opcional. Com 36 mil parcelas em todos os cortes, a estimativa ilustrativa é de 13.140.000 linhas para 365 cortes diários e 432.000 para 12 cortes mensais.
 
-A modelagem lógica de risco de crédito, mercado de capitais e macroeconomia, assim como o detalhamento dimensional de Gold e os controles de Audit, permanece pendente. Correção de contagem da conversa: os seis domínios acima são áreas de negócio. As sete frentes da lista de progresso agrupavam Imobiliário e Comercial em uma etapa e incluíam Gold e Audit como frentes transversais.
+O [modelo lógico de risco de crédito](logical-data-model.md#risco-de-crédito) registra o histórico de avaliações por contrato. A modelagem lógica de mercado de capitais e macroeconomia, o detalhamento dimensional de Gold e os controles de Audit permanecem pendentes. Correção de contagem da conversa: os seis domínios acima são áreas de negócio. As sete frentes da lista de progresso agrupavam Imobiliário e Comercial em uma etapa e incluíam Gold e Audit como frentes transversais.
 
 [PRD](../business/PRD.md)

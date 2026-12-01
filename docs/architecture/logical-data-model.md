@@ -1,6 +1,6 @@
 # Modelo lógico parcial da Silver
 
-Este registro cobre Imobiliário, Comercial e Operações Financeiras. As entidades, tipos PostgreSQL e chaves descrevem o modelo lógico. PK indica chave primária, FK chave estrangeira e UK chave única. As chaves técnicas são `bigint` e os códigos de negócio são independentes. Valores monetários em BRL usam `numeric(15,2)` no PostgreSQL e `Decimal` no Python. Taxas usam `numeric(10,8)` em forma decimal (1% = 0,01 e 12,75% = 0,1275). Datas de negócio usam `date` e timestamps de auditoria usam `timestamptz`.
+Este registro cobre Imobiliário, Comercial, Operações Financeiras e Risco de Crédito. As entidades, tipos PostgreSQL e chaves descrevem o modelo lógico. PK indica chave primária, FK chave estrangeira e UK chave única. As chaves técnicas são `bigint` e os códigos de negócio são independentes. Valores monetários em BRL usam `numeric(15,2)` no PostgreSQL e `Decimal` no Python. Taxas usam `numeric(10,8)` em forma decimal (1% = 0,01 e 12,75% = 0,1275). Datas de negócio usam `date` e timestamps de auditoria usam `timestamptz`.
 
 ## Imobiliário e Comercial
 
@@ -292,11 +292,59 @@ A renegociação preserva o histórico e altera as obrigações a partir da data
 - No exemplo simplificado de saldo, R$ 1.000,00 de principal mais R$ 50,00 de correção dão uma base de R$ 1.050,00. A multa de 2% é R$ 21,00, e os juros de mora de 1% por 30 dias são R$ 10,50. Após o pagamento de R$ 400,00 ao fim do período, o saldo é **R$ 681,50**. Esse valor corrige os R$ 671,00 do cartão ilustrativo e mantém a base e as taxas exibidas no simulador.
 - Na renegociação ilustrativa, R$ 3.000,00 menos R$ 300,00 de desconto mais R$ 150,00 de encargos incorporados resultam em R$ 2.850,00, reconciliados com seis parcelas de R$ 475,00.
 
+## Risco de crédito
+
+O MVP avalia cada contrato em uma data de referência e usa uma probabilidade de inadimplência (PD) com horizonte de 12 meses. A perda em caso de inadimplência (LGD) e a PD usam parâmetros simulados e versionados. O modelo demonstrativo segue a fórmula simplificada da [RN011 do PRD](../business/PRD.md#rn011---risco-de-crédito).
+
+### `risk_ratings`
+
+Uma linha por faixa de risco. A classificação vai de A (baixo risco) a E (risco crítico), passando por B (moderado), C (relevante) e D (elevado).
+
+| Atributo | Tipo PostgreSQL | Regra ou significado |
+|---|---|---|
+| `risk_rating_id` | `bigint` | PK |
+| `rating_code` | `char(1)` | UK, de A a E |
+| `description` | `text` | Descrição da faixa |
+
+### `credit_risk_parameters`
+
+Uma versão dos parâmetros por rating, horizonte e vigência.
+
+| Atributo | Tipo PostgreSQL | Regra ou significado |
+|---|---|---|
+| `risk_parameter_id` | `bigint` | PK |
+| `risk_rating_id` | `bigint` | FK para `risk_ratings` |
+| `horizon_months` | `smallint` | Horizonte da PD em meses, 12 no MVP |
+| `pd` | `numeric(10,8)` | Probabilidade de inadimplência entre 0 e 1, inclusive |
+| `lgd` | `numeric(10,8)` | Perda em caso de inadimplência entre 0 e 1, inclusive |
+| `valid_from` | `date` | Início da vigência |
+| `valid_to` | `date` | Fim da vigência |
+
+### `credit_risk_assessments`
+
+Uma avaliação por contrato e data de referência. A combinação `contract_id` e `reference_date` é única.
+
+| Atributo | Tipo PostgreSQL | Regra ou significado |
+|---|---|---|
+| `credit_risk_assessment_id` | `bigint` | PK |
+| `contract_id` | `bigint` | FK para `contracts` |
+| `risk_parameter_id` | `bigint` | FK para a versão de `credit_risk_parameters` usada na avaliação |
+| `reference_date` | `date` | Data de referência da avaliação |
+| `ead` | `numeric(15,2)` | Exposição em BRL na data de referência |
+| `created_at` | `timestamptz` | Auditoria |
+
+Cada rating pode ter várias versões de parâmetros. Cada versão pode ser usada em várias avaliações e cada contrato pode ter avaliações em várias datas. As vigências de um mesmo rating e horizonte não se sobrepõem. A avaliação referencia a versão vigente na data de referência, preservando o rating, a PD, a LGD e o horizonte usados no cálculo histórico.
+
+A EAD do MVP é aproximada pelo **principal em aberto da carteira direta do contrato** na data de referência, somando parcelas vencidas e a vencer. A EAD deve ser não negativa e reconciliar com o saldo de principal no mesmo corte, respeitando apropriações de principal e baixas com efeito até essa data. Obrigações substituídas ou canceladas saem da exposição a partir do evento aplicável. Eventos posteriores ficam fora da avaliação histórica.
+
+A perda esperada (ECL) é derivada por `PD × LGD × EAD`. Uma EAD de R$ 30.000,00 com PD de 10% e LGD de 60% resulta em ECL de R$ 1.800,00. Os percentuais do exemplo são ilustrativos.
+
 ## Decisões pendentes
 
 - Ordem de apropriação de pagamentos entre parcelas e componentes financeiros.
 - Detalhamento dos estornos de pagamentos, apropriações e ajustes. A decisão registrada é preservar os eventos originais e vincular cada estorno ao evento que lhe deu origem.
 - Forma de registrar as baixas por parcela em renegociações e distratos.
+- Regra de atribuição dos ratings, valores simulados de PD e LGD por faixa e detalhamento de safras e roll rate.
 - Método de cálculo de juros remuneratórios e detalhamento lógico das frentes pendentes no [modelo conceitual](conceptual-data-model.md).
 
 Referência de negócio: [PRD](../business/PRD.md).
