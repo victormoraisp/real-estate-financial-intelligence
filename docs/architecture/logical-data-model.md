@@ -306,6 +306,20 @@ Uma linha por faixa de risco. A classificação vai de A (baixo risco) a E (risc
 | `rating_code` | `char(1)` | UK, de A a E |
 | `description` | `text` | Descrição da faixa |
 
+### Atribuição do rating no MVP
+
+Na data de referência, atribuir o rating pelo maior atraso em dias entre as parcelas vigentes do contrato com saldo em aberto. Calcular o atraso pela diferença entre a data de referência e a data de vencimento quando o vencimento já tiver passado. Uma parcela vencida e parcialmente paga continua na análise enquanto houver saldo em aberto. Usar a mesma data de corte do aging da carteira.
+
+| Rating | Maior atraso em aberto |
+|---|---|
+| A | Sem atraso |
+| B | 1 a 30 dias |
+| C | 31 a 60 dias |
+| D | 61 a 90 dias |
+| E | Acima de 90 dias |
+
+A avaliação usa a versão vigente dos parâmetros para o rating atribuído. Se o contrato estiver sem principal em aberto, EAD e ECL são iguais a zero.
+
 ### `credit_risk_parameters`
 
 Uma versão dos parâmetros por rating, horizonte e vigência.
@@ -344,7 +358,7 @@ A perda esperada (ECL) é derivada por `PD × LGD × EAD`. Uma EAD de R$ 30.000,
 - Ordem de apropriação de pagamentos entre parcelas e componentes financeiros.
 - Detalhamento dos estornos de pagamentos, apropriações e ajustes. A decisão registrada é preservar os eventos originais e vincular cada estorno ao evento que lhe deu origem.
 - Forma de registrar as baixas por parcela em renegociações e distratos.
-- Regra de atribuição dos ratings, valores simulados de PD e LGD por faixa e detalhamento de safras e roll rate.
+- Valores simulados de PD e LGD por faixa e detalhamento de safras e roll rate.
 - Método de cálculo de juros remuneratórios e detalhamento lógico das frentes pendentes no [modelo conceitual](conceptual-data-model.md).
 
 Referência de negócio: [PRD](../business/PRD.md).
