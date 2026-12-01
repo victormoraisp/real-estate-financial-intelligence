@@ -1,0 +1,30 @@
+# Data processing
+pandas==3.1.2
+numpy==2.5.5
+
+# Financial modeling
+numpy-financial==1.1.0
+
+# API integration
+requests==2.34.2
+
+# Configuration
+python-dotenv==1.2.4
+pydantic==2.14.4
+
+# PostgreSQL / Supabase
+SQLAlchemy==2.1.9
+psycopg[binary]==3.3.9
+
+# Synthetic data generation
+Faker==40.63.0
+
+# Excel integration
+openpyxl==3.1.5
+
+# Testing
+pytest==9.2.0
+pytest-cov==7.1.0
+
+# Code quality
+ruff==0.17.6
